@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lista de Presentes — Teste &amp; </title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ivory:   #F7F8F5; /* Fundo off-white */
+      --cream:   #EAEBE5; /* Granilite das bordas */
+      --gold:    #6B7D5F; /* Verde Sálvia */
+      --gold-lt: #8A9A7B; /* Verde Sálvia Claro */
+      --rose:    #A3B097; /* Verde suave */
+      --charcoal:#2C3625; /* Verde musgo escuro (Textos e Rodapé) */
+      --mid:     #5A6650; /* Verde acinzentado */
+      --radius:  2px;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Jost', sans-serif; background: var(--ivory); color: var(--charcoal); font-weight: 300; font-size: 15px; line-height: 1.7; min-height: 100vh; }
+
+    /* ── HEADER ── */
+    header {
+      background: rgba(247, 248, 245, 0.92); /* Fundo claro combinando com o site principal */
+      border-bottom: 1px solid rgba(107, 125, 95, 0.18); /* Linha verde sálvia sutil */
+      padding: 28px 40px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+    }
+    .header-back {
+      color: var(--mid); text-decoration: none; font-size: 11px;
+      letter-spacing: 2px; text-transform: uppercase; transition: color .2s;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .header-back:hover { color: var(--gold); }
+    .header-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px; font-weight: 300; color: var(--charcoal); /* Título em verde escuro */
+      text-align: center; flex: 1;
+    }
+    .header-title em { font-style: italic; color: var(--gold); }
+    .header-admin-btn {
+      background: none; border: 1px solid rgba(107, 125, 95, 0.35); /* Borda esverdeada */
+      color: var(--mid); font-family: 'Jost', sans-serif;
+      font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+      padding: 8px 18px; cursor: pointer; transition: all .2s;
+      border-radius: var(--radius);
+    }
+    .header-admin-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* ── HERO STRIP ── */
+    .gift-hero {
+      background: var(--cream);
+      text-align: center;
+      padding: 48px 24px 40px;
+      border-bottom: 1px solid rgba(201,168,76,.18);
+    }
+    .gift-hero p { color: var(--mid); font-size: 14px; max-width: 520px; margin: 12px auto 0; }
+    .gift-hero h2 { font-family: 'Cormorant Garamond', serif; font-size: 14px; font-weight: 300; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); }
+
+    /* ── FILTER ── */
+    .filter-bar {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 24px; flex-wrap: wrap;
+    }
+    .filter-btn {
+      padding: 7px 22px; border: 1px solid rgba(58,53,48,.2);
+      background: transparent; font-family: 'Jost', sans-serif;
+      font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--mid); cursor: pointer; transition: all .2s; border-radius: 1px;
+    }
+    .filter-btn.active, .filter-btn:hover { background: var(--charcoal); color: var(--ivory); border-color: var(--charcoal); }
+
+    /* ── LOADING ── */
+    #loading {
+      text-align: center; padding: 80px 24px;
+    }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 2px solid var(--cream);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── GRID ── */
+    .gifts-section { padding: 0 24px 80px; }
+    .gifts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: #fff;
+      border: 1px solid rgba(201,168,76,.15);
+      border-radius: 3px;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      transition: box-shadow .3s, transform .3s;
+      position: relative;
+    }
+    .card:hover { box-shadow: 0 8px 32px rgba(0,0,0,.08); transform: translateY(-2px); }
+    .card.unavailable { opacity: .72; }
+    .card-img {
+      width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block;
+      background: var(--cream);
+    }
+    .card-img-placeholder {
+      width: 100%; aspect-ratio: 4/3;
+      background: var(--cream);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 40px;
+    }
+    .card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+    .card-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px; font-weight: 600; margin-bottom: 4px;
+    }
+    .card-price { font-size: 13px; color: var(--mid); margin-bottom: 16px; }
+    .card-status {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+      margin-bottom: 16px; padding: 4px 10px; border-radius: 20px;
+    }
+    .card-status.available { background: rgba(74,140,92,.1); color: var(--green); }
+    .card-status.unavailable { background: rgba(185,74,60,.08); color: var(--danger); }
+    .card-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .card-actions { margin-top: auto; }
+    .btn-reserve {
+      width: 100%; padding: 12px;
+      background: var(--charcoal); color: var(--ivory);
+      border: none; font-family: 'Jost', sans-serif;
+      font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase;
+      cursor: pointer; transition: background .2s;
+    }
+    .btn-reserve:hover { background: var(--gold); color: var(--charcoal); }
+    .btn-reserve:disabled {
+      background: var(--cream); color: var(--mid);
+      cursor: not-allowed;
+    }
+    .card-unavailable-msg {
+      text-align: center; font-size: 11px; color: var(--mid);
+      padding: 10px; letter-spacing: 1px;
+    }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 1000;
+      background: rgba(58,53,48,.6);
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+      opacity: 0; pointer-events: none;
+      transition: opacity .25s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--ivory); max-width: 460px; width: 100%;
+      padding: 40px; border-radius: 3px;
+      transform: translateY(16px);
+      transition: transform .3s;
+      position: relative;
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+    .modal-close {
+      position: absolute; top: 16px; right: 20px;
+      background: none; border: none; font-size: 22px; color: var(--mid);
+      cursor: pointer; line-height: 1;
+    }
+    .modal h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px; font-weight: 300; margin-bottom: 6px;
+    }
+    .modal h3 em { font-style: italic; color: var(--rose); }
+    .modal-subtitle { font-size: 13px; color: var(--mid); margin-bottom: 28px; }
+    .modal-gift-info {
+      background: var(--cream);
+      padding: 14px 18px; border-radius: 2px;
+      margin-bottom: 24px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .modal-gift-img { width: 56px; height: 56px; object-fit: cover; border-radius: 2px; background: #ddd; flex-shrink: 0; }
+    .modal-gift-name { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 600; }
+    .modal-gift-price { font-size: 12px; color: var(--mid); }
+    .form-group { margin-bottom: 18px; }
+    .form-label { display: block; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--mid); margin-bottom: 7px; }
+    .form-input {
+      width: 100%; padding: 11px 14px;
+      border: 1px solid rgba(58,53,48,.2);
+      background: #fff; font-family: 'Jost', sans-serif; font-size: 14px;
+      color: var(--charcoal); border-radius: 2px;
+      transition: border-color .2s; outline: none;
+    }
+    .form-input:focus { border-color: var(--gold); }
+    .form-note { font-size: 11px; color: var(--mid); margin-top: 5px; }
+    .btn-confirm {
+      width: 100%; padding: 15px;
+      background: var(--charcoal); color: var(--ivory);
+      border: none; font-family: 'Jost', sans-serif;
+      font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase;
+      cursor: pointer; transition: background .2s; margin-top: 8px;
+      border-radius: 2px;
+    }
+    .btn-confirm:hover { background: var(--gold); color: var(--charcoal); }
+    .btn-confirm:disabled { background: var(--mid); cursor: not-allowed; }
+
+    /* Success modal */
+    .modal-success { text-align: center; }
+    .modal-success .checkmark { font-size: 48px; margin-bottom: 16px; }
+    .modal-success h3 { margin-bottom: 10px; }
+    .modal-success p { color: var(--mid); font-size: 14px; max-width: 320px; margin: 0 auto 24px; }
+    .btn-close-success {
+      padding: 12px 36px;
+      background: var(--charcoal); color: var(--ivory);
+      border: none; font-family: 'Jost', sans-serif;
+      font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+      cursor: pointer; transition: background .2s; border-radius: 2px;
+    }
+    .btn-close-success:hover { background: var(--gold); color: var(--charcoal); }
+
+    /* ── ADMIN PANEL ── */
+    .admin-overlay {
+      position: fixed; inset: 0; z-index: 2000;
+      background: rgba(0,0,0,.55);
+      display: flex; align-items: flex-start; justify-content: center;
+      padding: 40px 20px; overflow-y: auto;
+      opacity: 0; pointer-events: none;
+      transition: opacity .25s;
+    }
+    .admin-overlay.open { opacity: 1; pointer-events: all; }
+    .admin-panel {
+      background: var(--ivory); width: 100%; max-width: 860px;
+      border-radius: 4px; padding: 40px; position: relative;
+      min-height: 300px;
+    }
+    .admin-close {
+      position: absolute; top: 16px; right: 20px;
+      background: none; border: none; font-size: 24px; color: var(--mid);
+      cursor: pointer;
+    }
+    .admin-header {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+      margin-bottom: 32px;
+    }
+    .admin-header h2 { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; }
+    .btn-add {
+      padding: 10px 24px;
+      background: var(--gold); color: var(--charcoal);
+      border: none; font-family: 'Jost', sans-serif;
+      font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+      cursor: pointer; border-radius: 2px; transition: opacity .2s;
+    }
+    .btn-add:hover { opacity: .8; }
+    .admin-table-wrap { overflow-x: auto; }
+    .admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .admin-table th {
+      text-align: left; padding: 10px 14px;
+      font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--mid); border-bottom: 1px solid rgba(201,168,76,.2);
+    }
+    .admin-table td { padding: 12px 14px; border-bottom: 1px solid var(--cream); vertical-align: middle; }
+    .admin-table tr:last-child td { border-bottom: none; }
+    .admin-table img { width: 44px; height: 44px; object-fit: cover; border-radius: 2px; }
+    .status-pill {
+      font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+      padding: 3px 10px; border-radius: 20px;
+    }
+    .status-pill.available { background: rgba(74,140,92,.12); color: var(--green); }
+    .status-pill.unavailable { background: rgba(185,74,60,.1); color: var(--danger); }
+    .reserved-by { font-size: 12px; color: var(--mid); font-style: italic; }
+    .admin-actions { display: flex; gap: 8px; }
+    .btn-sm {
+      padding: 5px 12px; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+      border: 1px solid; cursor: pointer; font-family: 'Jost', sans-serif;
+      border-radius: 1px; transition: all .2s; background: none;
+    }
+    .btn-sm.edit { border-color: var(--gold); color: var(--gold); }
+    .btn-sm.edit:hover { background: var(--gold); color: var(--charcoal); }
+    .btn-sm.delete { border-color: var(--danger); color: var(--danger); }
+    .btn-sm.delete:hover { background: var(--danger); color: #fff; }
+    .btn-sm.release { border-color: var(--green); color: var(--green); }
+    .btn-sm.release:hover { background: var(--green); color: #fff; }
+
+    /* Admin Form */
+    .admin-form { background: var(--cream); padding: 28px; border-radius: 3px; margin-bottom: 28px; }
+    .admin-form h3 { font-family: 'Cormorant Garamond', serif; font-size: 20px; margin-bottom: 20px; }
+    .admin-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .admin-form-grid .full { grid-column: 1 / -1; }
+    .admin-form-actions { display: flex; gap: 10px; margin-top: 14px; justify-content: flex-end; }
+    .btn-cancel-form {
+      padding: 9px 22px; border: 1px solid var(--mid); background: none;
+      color: var(--mid); font-family: 'Jost', sans-serif; font-size: 11px;
+      letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; border-radius: 2px;
+    }
+
+    /* Login */
+    .login-form { text-align: center; max-width: 360px; margin: 0 auto; padding: 24px 0; }
+    .login-form h3 { font-family: 'Cormorant Garamond', serif; font-size: 28px; margin-bottom: 8px; }
+    .login-form p { color: var(--mid); font-size: 13px; margin-bottom: 24px; }
+    .login-error { color: var(--danger); font-size: 13px; margin-top: 10px; display: none; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(60px);
+      background: var(--charcoal); color: var(--ivory);
+      padding: 12px 28px; border-radius: 3px; font-size: 13px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.25); z-index: 9999;
+      transition: transform .35s ease, opacity .35s ease;
+      opacity: 0; white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .toast.error { background: var(--danger); }
+
+    /* Empty state */
+    .empty-state { text-align: center; padding: 80px 24px; color: var(--mid); }
+    .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+
+    @media (max-width: 600px) {
+      header { padding: 20px; }
+      .admin-form-grid { grid-template-columns: 1fr; }
+      .admin-form-grid .full { grid-column: 1; }
+      .admin-panel { padding: 24px 16px; }
+    }
+    /* Esconder preços */
+    .card-price, 
+    .modal-gift-price, 
+    .admin-table th:nth-child(3), 
+    .admin-table td:nth-child(3) {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a href="index.html" class="header-back">← Voltar ao Site</a>
+  <h1 class="header-title">Lista de <em>Presentes</em></h1>
+  <button class="header-admin-btn" id="openAdminBtn">⚙ Painel</button>
+</header>
+
+<!-- HERO STRIP -->
+<div class="gift-hero">
+  <h2>Teste &amp; Teste · 14.02.2026</h2>
+  <p>Escolha um presente para ajudar a construir o nosso novo lar. Basta reservar — a compra é por sua conta, com todo o carinho do mundo. 💛</p>
+</div>
+
+<!-- FILTER -->
+<div class="filter-bar">
+  <button class="filter-btn active" data-filter="all">Todos</button>
+  <button class="filter-btn" data-filter="available">Disponíveis</button>
+  <button class="filter-btn" data-filter="unavailable">Reservados</button>
+</div>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="spinner"></div>
+  <p style="color:var(--mid);font-size:13px;">Carregando lista de presentes...</p>
+</div>
+
+<!-- GIFTS GRID -->
+<div class="gifts-section" id="giftsSection" style="display:none;">
+  <div class="gifts-grid" id="giftsGrid"></div>
+</div>
+
+<!-- RESERVE MODAL -->
+<div class="modal-overlay" id="reserveModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <button class="modal-close" id="closeReserveModal" aria-label="Fechar">✕</button>
+    <h3 id="modalTitle">Reservar <em>Presente</em></h3>
+    <p class="modal-subtitle">Preencha seus dados para confirmar a reserva.</p>
+    <div class="modal-gift-info">
+      <img class="modal-gift-img" id="modalGiftImg" src="" alt="" />
+      <div>
+        <div class="modal-gift-name" id="modalGiftName"></div>
+        <div class="modal-gift-price" id="modalGiftPrice"></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="guestName">Seu nome *</label>
+      <input class="form-input" type="text" id="guestName" placeholder="Como você quer ser chamado(a)?" autocomplete="name" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="guestPhone">Telefone <span style="font-weight:300;text-transform:none;letter-spacing:0">(opcional)</span></label>
+      <input class="form-input" type="tel" id="guestPhone" placeholder="(00) 00000-0000" autocomplete="tel" />
+      <p class="form-note">Apenas para os noivos caso precisem entrar em contato.</p>
+    </div>
+    <button class="btn-confirm" id="confirmReserveBtn">Confirmar Reserva</button>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal modal-success">
+    <div class="checkmark">🎁</div>
+    <h3 style="font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;">Reserva confirmada!</h3>
+    <p>Obrigado, <strong id="successName"></strong>! O presente foi reservado com sucesso. Aguardamos você no grande dia! 💛</p>
+    <button class="btn-close-success" id="closeSuccessModal">Fechar</button>
+  </div>
+</div>
+
+<!-- ADMIN OVERLAY -->
+<div class="admin-overlay" id="adminOverlay" role="dialog" aria-modal="true">
+  <div class="admin-panel">
+    <button class="admin-close" id="closeAdminBtn" aria-label="Fechar painel">✕</button>
+
+    <!-- LOGIN -->
+    <div id="loginView" class="login-form">
+      <h3>Painel Administrativo</h3>
+      <p>Acesso restrito aos noivos.</p>
+      <div class="form-group">
+        <label class="form-label" for="adminPassword">Senha</label>
+        <input class="form-input" type="password" id="adminPassword" placeholder="Digite a senha..." />
+      </div>
+      <button class="btn-confirm" id="loginBtn">Entrar</button>
+      <p class="login-error" id="loginError">Senha incorreta. Tente novamente.</p>
+    </div>
+
+    <!-- ADMIN CONTENT -->
+    <div id="adminContent" style="display:none;">
+      <div class="admin-header">
+        <h2>Gerenciar Presentes</h2>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <button class="btn-add" id="addGiftBtn">+ Adicionar Presente</button>
+          <button class="btn-sm edit" id="adminLogoutBtn">Sair</button>
+        </div>
+      </div>
+
+      <!-- ADD/EDIT FORM -->
+      <div class="admin-form" id="addEditForm" style="display:none;">
+        <h3 id="formTitle">Adicionar Presente</h3>
+        <div class="admin-form-grid">
+          <div class="form-group">
+            <label class="form-label" for="formName">Nome do presente *</label>
+            <input class="form-input" type="text" id="formName" placeholder="Ex: Air Fryer" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="formPrice">Valor estimado</label>
+            <input class="form-input" type="text" id="formPrice" placeholder="Ex: R$ 299,90" />
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="formImage">URL da imagem</label>
+            <input class="form-input" type="url" id="formImage" placeholder="https://..." />
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="formEmoji">Ou emoji (se não tiver imagem)</label>
+            <input class="form-input" type="text" id="formEmoji" placeholder="Ex: 🍳" maxlength="4" />
+          </div>
+        </div>
+        <input type="hidden" id="formEditId" />
+        <div class="admin-form-actions">
+          <button class="btn-cancel-form" id="cancelFormBtn">Cancelar</button>
+          <button class="btn-confirm" id="saveGiftBtn" style="width:auto;padding:10px 28px;">Salvar</button>
+        </div>
+      </div>
+
+      <!-- TABLE -->
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Foto</th>
+              <th>Nome</th>
+
+              <th>Status</th>
+              <th>Reservado por</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getFirestore, collection, onSnapshot, doc,
+    addDoc, updateDoc, deleteDoc, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  /* ─────────────────────────────────────────
+     🔧 CONFIGURAÇÃO FIREBASE
+     Substitua as linhas abaixo com as suas
+     credenciais do Firebase Console.
+     Acesse: https://console.firebase.google.com
+     > Seu projeto > Configurações > Seu app web
+  ───────────────────────────────────────── */
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyCHby0f0atBBGcj1aw3rvfjb0jSz8MZ8bA",
+  authDomain: "teste-casamento-21d7b.firebaseapp.com",
+  databaseURL: "https://teste-casamento-21d7b-default-rtdb.firebaseio.com",
+  projectId: "teste-casamento-21d7b",
+  storageBucket: "teste-casamento-21d7b.firebasestorage.app",
+  messagingSenderId: "56904079035",
+  appId: "1:56904079035:web:f6a149ca47ade169197b9e",
+  measurementId: "G-KHWH684PZB"
+};
+  /* ───────────────────────────────────────── */
+
+  /* 🔑 SENHA ADMIN — troque para algo seguro */
+  const ADMIN_PASSWORD = "casamento2026";
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getFirestore(app);
+  const giftsCol = collection(db, "presentes");
+
+  let allGifts  = [];
+  let currentFilter = "all";
+  let currentGiftId = null;
+  let isAdminAuth   = false;
+
+  /* ── PRESENTES DE DEMO (carregados só se Firestore estiver vazio/offline) ── */
+  const demoGifts = [
+    { id:"demo1", nome:"Air Fryer Philips",    imagem:"", emoji:"🍳", valor:"R$ 499,90", status:"disponivel" },
+    { id:"demo2", nome:"Jogo de Panelas",      imagem:"", emoji:"🥘", valor:"R$ 349,90", status:"disponivel" },
+    { id:"demo3", nome:"Smart TV 43\"",        imagem:"", emoji:"📺", valor:"R$ 1.799,00", status:"disponivel" },
+    { id:"demo4", nome:"Liquidificador Oster", imagem:"", emoji:"🥤", valor:"R$ 219,00", status:"disponivel" },
+    { id:"demo5", nome:"Jogo de Cama Queen",   imagem:"", emoji:"🛏️", valor:"R$ 189,90", status:"disponivel" },
+    { id:"demo6", nome:"Aspirador de Pó",      imagem:"", emoji:"🌀", valor:"R$ 399,00", status:"disponivel" },
+    { id:"demo7", nome:"Fritadeira Elétrica",  imagem:"", emoji:"⚡", valor:"R$ 259,90", status:"disponivel" },
+    { id:"demo8", nome:"Ferro de Passar",      imagem:"", emoji:"👔", valor:"R$ 149,90", status:"disponivel" },
+    { id:"demo9", nome:"Kit Vinho + Taças",    imagem:"", emoji:"🍷", valor:"R$ 189,00", status:"disponivel" },
+    { id:"demo10",nome:"Micro-ondas 30L",      imagem:"", emoji:"📡", valor:"R$ 449,90", status:"disponivel" },
+  ];
+
+  let usingDemo = false;
+
+  /* ── DOM REFS ── */
+  const loadingEl      = document.getElementById("loading");
+  const giftsSec       = document.getElementById("giftsSection");
+  const giftsGrid      = document.getElementById("giftsGrid");
+  const reserveModal   = document.getElementById("reserveModal");
+  const successModal   = document.getElementById("successModal");
+  const adminOverlay   = document.getElementById("adminOverlay");
+  const loginView      = document.getElementById("loginView");
+  const adminContent   = document.getElementById("adminContent");
+  const addEditForm    = document.getElementById("addEditForm");
+  const adminTableBody = document.getElementById("adminTableBody");
+  const toast          = document.getElementById("toast");
+
+  /* ── TOAST ── */
+  function showToast(msg, isError = false) {
+    toast.textContent = msg;
+    toast.className = "toast" + (isError ? " error" : "");
+    setTimeout(() => toast.classList.add("show"), 10);
+    setTimeout(() => toast.classList.remove("show"), 3500);
+  }
+
+  /* ── RENDER GIFTS ── */
+  function renderGifts(gifts) {
+    giftsGrid.innerHTML = "";
+    const filtered = gifts.filter(g => {
+      if (currentFilter === "available")   return g.status === "disponivel";
+      if (currentFilter === "unavailable") return g.status === "indisponivel";
+      return true;
+    });
+    if (!filtered.length) {
+      giftsGrid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+        <div class="icon">🎁</div>
+        <p>Nenhum presente encontrado.</p>
+      </div>`;
+      return;
+    }
+    filtered.forEach(g => {
+      const isAvail = g.status === "disponivel";
+      const card = document.createElement("div");
+      card.className = "card" + (isAvail ? "" : " unavailable");
+      card.dataset.id = g.id;
+
+      const imgHTML = g.imagem
+        ? `<img class="card-img" src="${escHtml(g.imagem)}" alt="${escHtml(g.nome)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+           <div class="card-img-placeholder" style="display:none">${g.emoji || "🎁"}</div>`
+        : `<div class="card-img-placeholder">${g.emoji || "🎁"}</div>`;
+
+      card.innerHTML = `
+        ${imgHTML}
+        <div class="card-body">
+          <div class="card-name">${escHtml(g.nome)}</div>
+          <div class="card-price">${escHtml(g.valor || "—")}</div>
+          <span class="card-status ${isAvail ? "available" : "unavailable"}">
+            ${isAvail ? "Disponível" : "Reservado"}
+          </span>
+          <div class="card-actions">
+            ${isAvail
+              ? `<button class="btn-reserve" data-id="${g.id}">Reservar este Presente</button>`
+              : `<div class="card-unavailable-msg">💛 Já reservado — obrigado!</div>`
+            }
+          </div>
+        </div>`;
+      giftsGrid.appendChild(card);
+    });
+
+    // Bind reserve buttons
+    giftsGrid.querySelectorAll(".btn-reserve").forEach(btn => {
+      btn.addEventListener("click", () => openReserveModal(btn.dataset.id));
+    });
+  }
+
+  function escHtml(str) {
+    const d = document.createElement("div");
+    d.appendChild(document.createTextNode(str || ""));
+    return d.innerHTML;
+  }
+
+  /* ── FIRESTORE LISTENER ── */
+  let unsubscribe = null;
+
+  function startListener() {
+    unsubscribe = onSnapshot(giftsCol, snap => {
+      allGifts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      usingDemo = false;
+      loadingEl.style.display  = "none";
+      giftsSec.style.display   = "";
+      renderGifts(allGifts);
+      if (isAdminAuth) renderAdminTable();
+    }, err => {
+      console.warn("Firestore offline / não configurado. Modo demo.", err);
+      allGifts = demoGifts;
+      usingDemo = true;
+      loadingEl.style.display  = "none";
+      giftsSec.style.display   = "";
+      renderGifts(allGifts);
+      if (isAdminAuth) renderAdminTable();
+    });
+  }
+
+  startListener();
+
+  /* ── FILTER BUTTONS ── */
+  document.querySelectorAll(".filter-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentFilter = btn.dataset.filter;
+      renderGifts(allGifts);
+    });
+  });
+
+  /* ── RESERVE MODAL ── */
+  function openReserveModal(giftId) {
+    const g = allGifts.find(x => x.id === giftId);
+    if (!g || g.status !== "disponivel") return;
+    currentGiftId = giftId;
+    document.getElementById("modalGiftName").textContent  = g.nome;
+    document.getElementById("modalGiftPrice").textContent = g.valor || "—";
+    const imgEl = document.getElementById("modalGiftImg");
+    imgEl.src = g.imagem || "";
+    imgEl.style.display = g.imagem ? "" : "none";
+    document.getElementById("guestName").value  = "";
+    document.getElementById("guestPhone").value = "";
+    reserveModal.classList.add("open");
+    document.getElementById("guestName").focus();
+  }
+
+  function closeReserveModal() {
+    reserveModal.classList.remove("open");
+    currentGiftId = null;
+  }
+
+  document.getElementById("closeReserveModal").addEventListener("click", closeReserveModal);
+  reserveModal.addEventListener("click", e => { if (e.target === reserveModal) closeReserveModal(); });
+
+  document.getElementById("confirmReserveBtn").addEventListener("click", async () => {
+    const name  = document.getElementById("guestName").value.trim();
+    const phone = document.getElementById("guestPhone").value.trim();
+    if (!name) { showToast("Por favor, informe seu nome.", true); return; }
+
+    const btn = document.getElementById("confirmReserveBtn");
+    btn.disabled = true; btn.textContent = "Reservando...";
+
+    if (usingDemo) {
+      // Demo mode: just update local array
+      const idx = allGifts.findIndex(x => x.id === currentGiftId);
+      if (idx !== -1) {
+        allGifts[idx].status = "indisponivel";
+        allGifts[idx].reservadoPor = name;
+        allGifts[idx].telefone = phone;
+      }
+      renderGifts(allGifts);
+      closeReserveModal();
+      document.getElementById("successName").textContent = name;
+      successModal.classList.add("open");
+      btn.disabled = false; btn.textContent = "Confirmar Reserva";
+      return;
+    }
+
+    try {
+      const gRef = doc(db, "presentes", currentGiftId);
+      await updateDoc(gRef, {
+        status: "indisponivel",
+        reservadoPor: name,
+        telefone: phone || "",
+        dataReserva: serverTimestamp()
+      });
+      closeReserveModal();
+      document.getElementById("successName").textContent = name;
+      successModal.classList.add("open");
+    } catch (err) {
+      showToast("Erro ao reservar. Tente novamente.", true);
+      console.error(err);
+    } finally {
+      btn.disabled = false; btn.textContent = "Confirmar Reserva";
+    }
+  });
+
+  document.getElementById("closeSuccessModal").addEventListener("click", () => {
+    successModal.classList.remove("open");
+  });
+  successModal.addEventListener("click", e => { if (e.target === successModal) successModal.classList.remove("open"); });
+
+  /* ── ADMIN PANEL ── */
+  document.getElementById("openAdminBtn").addEventListener("click", () => {
+    adminOverlay.classList.add("open");
+    loginView.style.display    = isAdminAuth ? "none" : "";
+    adminContent.style.display = isAdminAuth ? "" : "none";
+    if (isAdminAuth) renderAdminTable();
+  });
+
+  document.getElementById("closeAdminBtn").addEventListener("click", () => adminOverlay.classList.remove("open"));
+  adminOverlay.addEventListener("click", e => { if (e.target === adminOverlay) adminOverlay.classList.remove("open"); });
+
+  document.getElementById("loginBtn").addEventListener("click", () => {
+    const pw = document.getElementById("adminPassword").value;
+    if (pw === ADMIN_PASSWORD) {
+      isAdminAuth = true;
+      loginView.style.display    = "none";
+      adminContent.style.display = "";
+      document.getElementById("loginError").style.display = "none";
+      document.getElementById("adminPassword").value = "";
+      renderAdminTable();
+    } else {
+      document.getElementById("loginError").style.display = "";
+    }
+  });
+  document.getElementById("adminPassword").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("loginBtn").click(); });
+
+  document.getElementById("adminLogoutBtn").addEventListener("click", () => {
+    isAdminAuth = false;
+    adminOverlay.classList.remove("open");
+  });
+
+  /* ── ADMIN TABLE ── */
+  function renderAdminTable() {
+    adminTableBody.innerHTML = "";
+    allGifts.forEach(g => {
+      const isAvail = g.status === "disponivel";
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${g.imagem ? `<img src="${escHtml(g.imagem)}" alt="">` : `<span style="font-size:28px">${g.emoji||"🎁"}</span>`}</td>
+        <td>${escHtml(g.nome)}</td>
+        <td>${escHtml(g.valor||"—")}</td>
+        <td><span class="status-pill ${isAvail?"available":"unavailable"}">${isAvail?"Disponível":"Reservado"}</span></td>
+        <td>
+          ${!isAvail && g.reservadoPor ? `<span class="reserved-by">${escHtml(g.reservadoPor)}${g.telefone ? "<br>"+escHtml(g.telefone) : ""}</span>` : "<span style='color:var(--mid);font-size:12px'>—</span>"}
+        </td>
+        <td>
+          <div class="admin-actions">
+            <button class="btn-sm edit" data-edit="${g.id}">Editar</button>
+            ${!isAvail ? `<button class="btn-sm release" data-release="${g.id}">Liberar</button>` : ""}
+            <button class="btn-sm delete" data-delete="${g.id}">Excluir</button>
+          </div>
+        </td>`;
+      adminTableBody.appendChild(tr);
+    });
+
+    adminTableBody.querySelectorAll("[data-edit]").forEach(btn => editGift(btn.dataset.edit, btn));
+    adminTableBody.querySelectorAll("[data-release]").forEach(btn => releaseGift(btn.dataset.release, btn));
+    adminTableBody.querySelectorAll("[data-delete]").forEach(btn => deleteGift(btn.dataset.delete, btn));
+  }
+
+  function editGift(id, btn) {
+    btn.addEventListener("click", () => {
+      const g = allGifts.find(x => x.id === id);
+      if (!g) return;
+      document.getElementById("formTitle").textContent = "Editar Presente";
+      document.getElementById("formName").value  = g.nome  || "";
+      document.getElementById("formPrice").value = g.valor || "";
+      document.getElementById("formImage").value = g.imagem|| "";
+      document.getElementById("formEmoji").value = g.emoji || "";
+      document.getElementById("formEditId").value= id;
+      addEditForm.style.display = "";
+      addEditForm.scrollIntoView({ behavior:"smooth" });
+    });
+  }
+
+  function releaseGift(id, btn) {
+    btn.addEventListener("click", async () => {
+      if (!confirm("Liberar este presente para outros convidados?")) return;
+      if (usingDemo) {
+        const idx = allGifts.findIndex(x => x.id === id);
+        if (idx !== -1) { allGifts[idx].status = "disponivel"; allGifts[idx].reservadoPor = ""; }
+        renderGifts(allGifts); renderAdminTable();
+        showToast("Presente liberado com sucesso!");
+        return;
+      }
+      try {
+        await updateDoc(doc(db, "presentes", id), { status:"disponivel", reservadoPor:"", telefone:"", dataReserva:null });
+        showToast("Presente liberado com sucesso!");
+      } catch(e) { showToast("Erro ao liberar.", true); }
+    });
+  }
+
+  function deleteGift(id, btn) {
+    btn.addEventListener("click", async () => {
+      if (!confirm("Excluir este presente permanentemente?")) return;
+      if (usingDemo) {
+        allGifts = allGifts.filter(x => x.id !== id);
+        renderGifts(allGifts); renderAdminTable();
+        showToast("Presente excluído.");
+        return;
+      }
+      try {
+        await deleteDoc(doc(db, "presentes", id));
+        showToast("Presente excluído.");
+      } catch(e) { showToast("Erro ao excluir.", true); }
+    });
+  }
+
+  /* ── ADD / EDIT FORM ── */
+  document.getElementById("addGiftBtn").addEventListener("click", () => {
+    document.getElementById("formTitle").textContent = "Adicionar Presente";
+    document.getElementById("formName").value  = "";
+    document.getElementById("formPrice").value = "";
+    document.getElementById("formImage").value = "";
+    document.getElementById("formEmoji").value = "";
+    document.getElementById("formEditId").value= "";
+    addEditForm.style.display = "";
+    addEditForm.scrollIntoView({ behavior:"smooth" });
+  });
+
+  document.getElementById("cancelFormBtn").addEventListener("click", () => { addEditForm.style.display = "none"; });
+
+  document.getElementById("saveGiftBtn").addEventListener("click", async () => {
+    const name  = document.getElementById("formName").value.trim();
+    const price = document.getElementById("formPrice").value.trim();
+    const img   = document.getElementById("formImage").value.trim();
+    const emoji = document.getElementById("formEmoji").value.trim();
+    const editId= document.getElementById("formEditId").value;
+    if (!name) { showToast("Informe o nome do presente.", true); return; }
+
+    const data = { nome:name, valor:price, imagem:img, emoji:emoji };
+
+    if (usingDemo) {
+      if (editId) {
+        const idx = allGifts.findIndex(x => x.id === editId);
+        if (idx !== -1) Object.assign(allGifts[idx], data);
+      } else {
+        allGifts.push({ id: "demo"+Date.now(), status:"disponivel", ...data });
+      }
+      renderGifts(allGifts); renderAdminTable();
+      addEditForm.style.display = "none";
+      showToast(editId ? "Presente atualizado!" : "Presente adicionado!");
+      return;
+    }
+
+    try {
+      if (editId) {
+        await updateDoc(doc(db, "presentes", editId), data);
+        showToast("Presente atualizado!");
+      } else {
+        await addDoc(giftsCol, { ...data, status:"disponivel", reservadoPor:"", telefone:"", dataReserva:null });
+        showToast("Presente adicionado!");
+      }
+      addEditForm.style.display = "none";
+      renderAdminTable();
+    } catch(e) { showToast("Erro ao salvar.", true); console.error(e); }
+  });
+
+  /* ── ESC key ── */
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (reserveModal.classList.contains("open")) closeReserveModal();
+    if (successModal.classList.contains("open")) successModal.classList.remove("open");
+    if (adminOverlay.classList.contains("open")) adminOverlay.classList.remove("open");
+  });
+</script>
+</body>
+</html>
