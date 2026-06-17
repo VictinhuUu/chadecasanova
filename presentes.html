@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lista de Presentes — Taimara &amp;Daniel </title>
+  <title>Lista de Presentes — Taimara &amp; Daniel </title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
@@ -335,6 +335,72 @@
     .admin-table td:nth-child(3) {
       display: none !important;
     }
+
+    /* ── SEÇÃO PIX ── */
+    .pix-container {
+      max-width: 1200px;
+      margin: 30px auto 10px;
+      padding: 0 24px;
+    }
+    .pix-card {
+      background: var(--cream);
+      border: 1px solid rgba(107, 125, 95, 0.15);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .pix-icon {
+      font-size: 28px;
+      animation: pulse 2s infinite alternate;
+    }
+    .pix-content h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--charcoal);
+      margin-bottom: 4px;
+    }
+    .pix-content p {
+      font-size: 13px;
+      color: var(--mid);
+      margin-bottom: 14px;
+      max-width: 750px;
+    }
+    .pix-key-wrapper {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--ivory);
+      padding: 6px 14px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(107, 125, 95, 0.12);
+    }
+    #pixKey {
+      font-family: 'Jost', sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--charcoal);
+      letter-spacing: 0.5px;
+    }
+    @keyframes pulse { to { transform: scale(1.08); } }
+
+    @media (max-width: 600px) {
+      .pix-card {
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+        padding: 20px;
+      }
+      .pix-key-wrapper {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        gap: 8px;
+      }
+      #copyPixBtn { width: 100%; text-align: center; padding: 8px; }
+    }
   </style>
 </head>
 <body>
@@ -350,6 +416,19 @@
 <div class="gift-hero">
   <h2>Taimara &amp; Daniel · 12.07.2026</h2>
   <p>Escolha um presente para ajudar a construir o nosso novo lar. Basta reservar — a compra é por sua conta, com todo o carinho do mundo. 💛</p>
+</div>
+
+<div class="pix-container">
+  <div class="pix-card">
+    <div class="pix-icon">✨</div>
+    <div class="pix-content">
+      <h3>Prefere contribuir de outra forma?</h3>
+      <p>Se você preferir nos presentear com uma contribuição em dinheiro, ou não encontrar o presente ideal, sinta-se à vontade para realizar um PIX:</p>
+      <div class="pix-key-wrapper">
+        <span id="pixKey">(67) 9 8448-2657</span> <button id="copyPixBtn" class="btn-sm edit" style="margin: 0;">Copiar Chave</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- FILTER -->
@@ -880,6 +959,29 @@ const firebaseConfig = {
       renderAdminTable();
     } catch(e) { showToast("Erro ao salvar.", true); console.error(e); }
   });
+
+  /* ── ESC key ── */
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (reserveModal.classList.contains("open")) closeReserveModal();
+    if (successModal.classList.contains("open")) successModal.classList.remove("open");
+    if (adminOverlay.classList.contains("open")) adminOverlay.classList.remove("open");
+  });
+  // ... (código anterior do botão Salvar Presente)
+
+  /* ── COPIAR CHAVE PIX ── */
+  const copyBtn = document.getElementById('copyPixBtn');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', () => {
+      const pixKeyText = document.getElementById('pixKey').textContent;
+      navigator.clipboard.writeText(pixKeyText).then(() => {
+        showToast("Chave PIX copiada! Obrigado! 💛");
+      }).catch(err => {
+        showToast("Erro ao copiar. Selecione e copie o texto manualmente.", true);
+        console.error('Erro ao copiar chave: ', err);
+      });
+    });
+  }
 
   /* ── ESC key ── */
   document.addEventListener("keydown", e => {
